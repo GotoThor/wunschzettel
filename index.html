@@ -5,26 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thotti's Wunschzettel - Wimmelbild</title>
 
-    <!-- Basis-Vorschau -->
-    <meta property="og:title" content="Thotti's Wunschzettel'" />
-    <meta property="og:description" content="3 Geschenke wirst du finden." />
-    <meta property="og:url" content="https://gotothor.github.io/wunschzettel/" />
-    <meta property="og:type" content="website" /> <!-- oder "article" / "video.other" -->
-
-    <!-- Bild-Vorschau -->
-    <meta property="og:image" content="https://gotothor.github.io/wunschzettel/og-image.png" />
-    <meta property="og:image:width" content="937" />
-    <meta property="og:image:height" content="510" />
-
-    <!-- Optionale Video-Vorschau -->
-    <meta property="og:video" content="https://gotothor.github.io/wunschzettel/og-video.mp4" />
-    <meta property="og:video:secure_url" content="https://gotothor.github.io/wunschzettel/og-video.mp4" />
-    <meta property="og:video:type" content="video/mp4" />
-    <meta property="og:video:width" content="736" />
-    <meta property="og:video:height" content="400" />
-
-    <!-- X (Twitter) spezifische Ergänzung für große Vorschaubilder -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Open Graph (OG) Tags für optimale Vorschauen beim Teilen -->
+    <meta property="og:title" content="Thotti's Wunschzettel">
+    <meta property="og:description" content="Finde die 3 versteckten Geschenke in Thotti's wuseligem Weihnachts-Wimmelbild! 🎄🎁✨">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gotothor.github.io/wunschzettel/">
+    
+    <!-- Zwingend absolute URLs für Bild und Video -->
+    <meta property="og:image" content="https://gotothor.github.io/wunschzettel/og-image.jpg">
+    <meta property="og:image:secure_url" content="https://gotothor.github.io/wunschzettel/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    
+    <meta property="og:video" content="https://gotothor.github.io/wunschzettel/og-video.mp4">
+    <meta property="og:video:secure_url" content="https://gotothor.github.io/wunschzettel/og-video.mp4">
+    <meta property="og:video:type" content="video/mp4">
 
     <style>
         /* Festlicher, winterlicher Hintergrund */
@@ -198,9 +194,7 @@
 
     <!-- Musik-Element -->
     <audio id="bg-music" preload="auto" loop>
-        <!-- Priorität: Deine lokale MP3-Datei (am besten und sichersten!) -->
         <source src="jingle-bells.mp3" type="audio/mpeg">
-        <!-- Online-Fallback-Server, falls die Datei online ist -->
         <source src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Jingle_Bells_piano.mp3" type="audio/mpeg">
         Ihr Browser unterstützt dieses Audio-Element nicht.
     </audio>
@@ -222,7 +216,7 @@
     <!-- Das Wimmelbild -->
     <div class="wimmelbild-container">
         <!-- Das dichte Wimmelbild -->
-        <img class="wimmelbild-img" src="wimmelbild.jpg" alt="Thottis Weihnachts-Wimmelbild">
+        <img class="wimmelbild-img" src="weihnachten-wimmelbild.jpg" alt="Thottis Weihnachts-Wimmelbild">
 
         <!-- Geschenk 1: Comic (Taschenbuch) -->
         <a id="gift-comic" class="gift-link" href="https://amzn.eu/d/03MVhzjr" target="_blank" title="Du hast das Comic-Geschenk gefunden!"></a>
@@ -231,7 +225,7 @@
         <a id="gift-handschuhe" class="gift-link" href="https://amzn.eu/d/0d0pyaJT" target="_blank" title="Du hast das Handschuh-Geschenk gefunden!"></a>
 
         <!-- Geschenk 3: Bratenthermometer -->
-        <a id="gift-bratthermometer" class="gift-link" href="https://amzn.eu/d/0fasuRgr" target="_blank" title="Du hast das Brat-Thermometer gefunden!"></a>
+        <a id="gift-bratthermometer" class="gift-link" href="https://amzn.eu/d/0d0pyaJT" target="_blank" title="Du hast das Brat-Thermometer gefunden!"></a>
     </div>
 
     <!-- JavaScript für Musik-Steuerung und fallenden Schnee -->
@@ -242,20 +236,18 @@
 
         function toggleMusic() {
             if (music.paused) {
-                // play() gibt ein Versprechen zurück, das wir auf Fehler überprüfen können
                 music.play()
                     .then(() => {
                         musicBtn.innerHTML = "⏸ Musik anhalten 🔔";
-                        musicBtn.style.background = "rgba(40, 167, 69, 0.9)"; // Grün bei Erfolg
+                        musicBtn.style.background = "rgba(40, 167, 69, 0.9)";
                     })
                     .catch(error => {
                         console.error("Fehler beim Musik-Abspielen:", error);
-                        // Visueller & interaktiver Fehlerhinweis
                         alert("Hoppla! Die Musik konnte nicht geladen werden.\n\n" +
                               "Das liegt meistens daran, dass 'jingle-bells.mp3' fehlt oder dein Browser das direkte Abspielen von fremden Links blockiert.\n\n" +
                               "LÖSUNG: Lade eine MP3-Datei namens 'jingle-bells.mp3' herunter und lege sie in denselben Ordner wie diese index.html!");
                         musicBtn.innerHTML = "❌ Musik konnte nicht geladen werden (jingle-bells.mp3 fehlt?)";
-                        musicBtn.style.background = "rgba(220, 53, 69, 0.9)"; // Rot bei Fehler
+                        musicBtn.style.background = "rgba(220, 53, 69, 0.9)";
                     });
             } else {
                 music.pause();
@@ -269,7 +261,7 @@
         const ctx = canvas.getContext('2d');
 
         let particles = [];
-        const maxParticles = 140; // Anzahl der Schneeflocken auf dem Bildschirm
+        const maxParticles = 140;
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -287,9 +279,9 @@
             reset() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * -canvas.height;
-                this.size = Math.random() * 3 + 1; // Größe der Flocke
-                this.speed = Math.random() * 1.5 + 0.5; // Fallgeschwindigkeit
-                this.velX = Math.random() * 1 - 0.5; // Leichtes Pendeln nach links/rechts
+                this.size = Math.random() * 3 + 1;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.velX = Math.random() * 1 - 0.5;
                 this.opacity = Math.random() * 0.6 + 0.4;
             }
 
@@ -297,12 +289,10 @@
                 this.y += this.speed;
                 this.x += this.velX;
 
-                // Wenn am unteren Rand, oben neu ansetzen
                 if (this.y > canvas.height) {
                     this.reset();
                     this.y = 0;
                 }
-                // Bei Seitenausfall wieder reinbringen
                 if (this.x > canvas.width || this.x < 0) {
                     this.reset();
                 }
