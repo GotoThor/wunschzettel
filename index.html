@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thotti's Wunschzettel - Wimmelbild</title>
+    <style>
+        /* Festlicher, winterlicher Hintergrund */
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(180deg, #102a43 0%, #0b1d33 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Schneefall-Canvas, der über allem liegt, aber Klicks durchlässt */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Wichtig, damit das Wimmelbild anklickbar bleibt! */
+            z-index: 999;
+        }
+
+        /* Überschrift im Weihnachts-Stil */
+        h1 {
+            color: #e50914;
+            font-size: 2.8rem;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6), 0 0 20px #e50914;
+            font-family: 'Georgia', serif;
+            text-align: center;
+        }
+
+        /* Musik-Steuerung */
+        .audio-control {
+            margin-bottom: 15px;
+            background: rgba(229, 9, 20, 0.9);
+            border: 2px solid #ffcc00;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: transform 0.2s, background-color 0.2s;
+            z-index: 1000;
+        }
+        .audio-control:hover {
+            background: #ffcc00;
+            color: #111;
+            transform: scale(1.05);
+        }
+
+        /* Wunschzettel-Liste (die 3 Spiegelpunkte) */
+        .wunschliste {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .wunschliste li {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .wunschliste li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Geschenk-Icon */
+        .wunschliste li::before {
+            content: "🎁";
+            margin-right: 15px;
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        /* Bild-Container */
+        .wimmelbild-container {
+            position: relative;
+            max-width: 1300px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            border: 4px solid #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #fff;
+            margin-bottom: 40px;
+        }
+
+        .wimmelbild-img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Die interaktiven Hotspots (für die 3 Geschenke) */
+        .gift-link {
+            position: absolute;
+            display: block;
+            /* Zum Testen kannst du "background: rgba(255,0,0,0.4);" aktivieren, um sie zu sehen */
+            background: rgba(255, 0, 0, 0); 
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            z-index: 10;
+        }
+
+        /* Dezent goldenes Leuchten bei Berührung */
+        .gift-link:hover {
+            background: rgba(255, 215, 0, 0.25);
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* Animationen */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        /* -------------------------------------------------------------
+           Exakte Prozent-Platzierung der 3 camouflierten Geschenke
+        ------------------------------------------------------------- */
+
+        /* 1. Geschenk (Comic) */
+        #gift-comic {
+            left: 5%;
+            top: 92.5%;
+            width: 3.8%;
+            height: 5.5%;
+        }
+
+        /* 2. Geschenk (Handschuhe) */
+        #gift-handschuhe {
+            left: 49.3%;
+            top: 71.5%;
+            width: 3.2%;
+            height: 4.8%;
+        }
+
+        /* 3. Geschenk (Brat-Thermometer) */
+        #gift-bratthermometer {
+            left: 85.2%;
+            top: 33%;
+            width: 3.6%;
+            height: 5.5%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Musik-Element -->
+    <audio id="bg-music" preload="auto" loop>
+        <!-- Priorität: Deine lokale MP3-Datei (am besten und sichersten!) -->
+        <source src="jingle-bells.mp3" type="audio/mpeg">
+        <!-- Online-Fallback-Server, falls die Datei online ist -->
+        <source src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Jingle_Bells_piano.mp3" type="audio/mpeg">
+        Ihr Browser unterstützt dieses Audio-Element nicht.
+    </audio>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <h1>Thotti's Wunschzettel</h1>
+
+    <!-- Play/Pause Musik Button -->
+    <button class="audio-control" onclick="toggleMusic()" id="music-btn">🎶 Jingle Bells abspielen 🔔</button>
+
+    <!-- Thotti's Wunschzettel -->
+    <ul class="wunschliste">
+        <li>Comic als Taschenbuch</li>
+        <li>Handschuhe, Größe L, grün</li>
+        <li>Brat-Thermometer</li>
+    </ul>
+
+    <!-- Das Wimmelbild -->
+    <div class="wimmelbild-container">
+        <!-- Das dichte Wimmelbild -->
+        <img class="wimmelbild-img" src="wimmelbild.jpg" alt="Thottis Weihnachts-Wimmelbild">
+
+        <!-- Geschenk 1: Comic (Taschenbuch) -->
+        <a id="gift-comic" class="gift-link" href="https://amzn.eu/d/03MVhzjr" target="_blank" title="Du hast das Comic-Geschenk gefunden!"></a>
+
+        <!-- Geschenk 2: Handschuhe -->
+        <a id="gift-handschuhe" class="gift-link" href="https://amzn.eu/d/0d0pyaJT" target="_blank" title="Du hast das Handschuh-Geschenk gefunden!"></a>
+
+        <!-- Geschenk 3: Bratenthermometer -->
+        <a id="gift-bratthermometer" class="gift-link" href="https://amzn.eu/d/0fasuRgr" target="_blank" title="Du hast das Brat-Thermometer gefunden!"></a>
+    </div>
+
+    <!-- JavaScript für Musik-Steuerung und fallenden Schnee -->
+    <script>
+        // 1. Musik ein/aus
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+
+        function toggleMusic() {
+            if (music.paused) {
+                // play() gibt ein Versprechen zurück, das wir auf Fehler überprüfen können
+                music.play()
+                    .then(() => {
+                        musicBtn.innerHTML = "⏸ Musik anhalten 🔔";
+                        musicBtn.style.background = "rgba(40, 167, 69, 0.9)"; // Grün bei Erfolg
+                    })
+                    .catch(error => {
+                        console.error("Fehler beim Musik-Abspielen:", error);
+                        // Visueller & interaktiver Fehlerhinweis
+                        alert("Hoppla! Die Musik konnte nicht geladen werden.\n\n" +
+                              "Das liegt meistens daran, dass 'jingle-bells.mp3' fehlt oder dein Browser das direkte Abspielen von fremden Links blockiert.\n\n" +
+                              "LÖSUNG: Lade eine MP3-Datei namens 'jingle-bells.mp3' herunter und lege sie in denselben Ordner wie diese index.html!");
+                        musicBtn.innerHTML = "❌ Musik konnte nicht geladen werden (jingle-bells.mp3 fehlt?)";
+                        musicBtn.style.background = "rgba(220, 53, 69, 0.9)"; // Rot bei Fehler
+                    });
+            } else {
+                music.pause();
+                musicBtn.innerHTML = "🎶 Jingle Bells abspielen 🔔";
+                musicBtn.style.background = "rgba(229, 9, 20, 0.9)";
+            }
+        }
+
+        // 2. Schneefall-Effekt
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const maxParticles = 140; // Anzahl der Schneeflocken auf dem Bildschirm
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Snowflake {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 3 + 1; // Größe der Flocke
+                this.speed = Math.random() * 1.5 + 0.5; // Fallgeschwindigkeit
+                this.velX = Math.random() * 1 - 0.5; // Leichtes Pendeln nach links/rechts
+                this.opacity = Math.random() * 0.6 + 0.4;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += this.velX;
+
+                // Wenn am unteren Rand, oben neu ansetzen
+                if (this.y > canvas.height) {
+                    this.reset();
+                    this.y = 0;
+                }
+                // Bei Seitenausfall wieder reinbringen
+                if (this.x > canvas.width || this.x < 0) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initSnow() {
+            for (let i = 0; i < maxParticles; i++) {
+                particles.push(new Snowflake());
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateSnow);
+        }
+
+        initSnow();
+        animateSnow();
+    </script>
+
+</body>
+</html>
